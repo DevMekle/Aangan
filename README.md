@@ -5,17 +5,29 @@ Aangan helps adults over 50 practise everyday phone tasks on a pretend phone scr
 ## What it does
 
 - **Setup:** pick English or Hindi, and regular or bigger text.
-- **Tap and speak:** tap the big microphone and ask, for example, “How do I pay at a shop?”. You can also type. Searches that match no lesson suggest the ones that exist.
-- **Continue where you left off:** the home screen remembers your last practice step.
-- **Lesson: pay at a shop by QR code.** Learn it three ways:
-  - *Try it myself:* 12 guided steps on a practice phone, with the next button glowing.
-  - *Watch first:* the steps play by themselves with a voice.
-  - *Read the steps:* a plain list for the real app, with a read-aloud button.
-- **Safety checks inside the lesson:** match the shop's name, then decline a fake "enter your PIN to receive money" request.
+- **Tap and speak:** tap the big microphone and ask, for example, “How do I book a cab?”. You can also type. Searches that match no lesson suggest some that exist.
+- **Pick an app:** each app has its own lessons and shows your progress.
+- **Learn each lesson three ways:** *Try it myself* on a pretend phone (the button to tap glows, with a pointing hand), *Watch first* with a voice, or *Read the steps* for the real phone.
+- **Safety checks inside lessons:** most lessons end with a pretend scam to spot.
 - **Stay safe:** three short scam courses, a 6-question real-or-fake quiz, and what to do if money is lost (call 1930).
-- **Help:** switch language, text size and voice, plus common questions.
+- **Continue where you left off,** and share any lesson with a link.
+
+### Lessons (14)
+
+| App | Lessons |
+|---|---|
+| Google Pay | Pay at a shop by QR · Send money to someone you know · Recharge your mobile · Check your bank balance |
+| WhatsApp | Make a video call · Find an old photo or file · Send a voice message |
+| Uber | Book a cab · Check the driver and car · Cancel a ride |
+| YONO SBI | Check your balance |
+| Google Maps | Find the way |
+| Phone basics | What common icons mean · Install an app from the Play Store |
 
 No real money moves. Nothing typed is sent anywhere. Progress and settings stay in the browser's local storage.
+
+### Adding a lesson
+
+Lessons live in the `LESSONS` list in `index.html`. Each lesson has a title, a short scene, words for voice search, “Remember” points, and steps. Each step says what to tell the learner (English and Hindi), draws a pretend screen, and names the button to tap (`hot`), or asks a question (`q`).
 
 ## Run it locally
 
@@ -51,6 +63,7 @@ The logo images sit next to `index.html`. They are trademarks of their owners; c
 | `pay.png` | Google Pay (QR lesson) |
 | `chat.png` | WhatsApp |
 | `ride.png` | Uber |
+| `store.png` | Play Store (optional; Aangan's own icon shows until added) |
 | `rapido.png` | Rapido |
 | `maps.png` | Google Maps |
 | `bank.png` | YONO SBI |
