@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2F3E9E">
+<title>Aangan: practise phone tasks safely</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F6FA;--card:#fff;--line:#E2E6EE;--ink:#1B1F2A;--mute:#5B6372;--pri:#2F3E9E;--pri2:#E8EBF8;--sun:#F4A51C;--sun2:#FFF4DE;--ok:#1E7F5C;--ok2:#E3F3EC;--bad:#B3261E;--bad2:#FBE8E6;--fs:18px}
+*{box-sizing:border-box}
+html{background:#E7EAF1}
+body{margin:0;font:400 var(--fs)/1.5 Hind,system-ui,sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.wrap{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding:18px 18px 120px;box-shadow:0 0 0 1px var(--line)}
+h1{font-size:1.6em;font-weight:700;line-height:1.2;margin:2px 0 0}
+h2{font-size:1.22em;font-weight:700;margin:30px 0 0;line-height:1.3}
+p{margin:0}.sub{color:var(--mute)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left;padding:0}
+input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+svg.i{width:1.3em;height:1.3em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.center{text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* shared controls */
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.55em;color:var(--pri);letter-spacing:-.01em}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:9px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600;box-shadow:0 1px 2px rgba(20,30,70,.06)}
+.round{width:50px;height:50px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.primary,.secondary{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;font-weight:700;padding:16px;border-radius:16px;margin-top:14px;text-align:center}
+.primary{background:var(--pri);color:#fff;box-shadow:0 6px 16px rgba(47,62,158,.25)}
+.secondary{background:var(--card);border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin-top:12px}
+.opt b{display:block;font-size:1.05em;line-height:1.3}
+.opt small{display:block;color:var(--mute);line-height:1.35;font-size:.92em}
+.opt .ci{width:56px;height:56px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;flex:none;font-weight:700;font-size:1.15em}
+.opt .chev{margin-left:auto;color:var(--mute)}
+.opt.on{border:2px solid var(--pri);background:var(--pri2)}
+.opt.on .chev{color:var(--pri)}
+.note{border-radius:16px;padding:14px 16px;margin-top:14px;background:var(--ok2);color:#134d39}
+.note.warn{background:var(--sun2);color:#5a3b00}.note.bad{background:var(--bad2);color:#7a1a14}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font-weight:600;font-size:.92em;margin:12px 8px 0 0}
+.chip.talk{border-color:var(--ok);color:var(--ok);background:var(--ok2)}
+.ans{display:flex;align-items:center;gap:10px;width:100%;border:2px solid var(--line);border-radius:16px;padding:13px 16px;margin-top:10px;font-weight:600;background:var(--card)}
+.ans.right{border-color:var(--ok);background:var(--ok2)}.ans.wrong{border-color:var(--bad);background:var(--bad2)}
+details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 18px;margin-top:10px}
+summary{font-weight:600;cursor:pointer}details p{margin-top:8px;color:var(--mute)}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px;margin-top:10px}
+.seg button{flex:1;text-align:center;padding:10px;border-radius:12px;font-weight:600}
+.seg button.on{background:var(--pri);color:#fff}
+
+/* bottom nav */
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--card);border-top:1px solid var(--line);display:flex;padding:8px 6px 14px;z-index:5}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;color:var(--mute);font-size:.92em}
+.nav .ic{padding:6px 24px;border-radius:99px;display:grid}
+.nav .on{color:var(--ink)}.nav .on .ic{background:var(--pri2);color:var(--pri)}
+</style>
+</head>
+<body>
+
+<style>
+/* home */
+.greet{margin-top:22px;color:var(--mute);font-size:1.05em}
+.mic{display:grid;place-items:center;width:156px;height:156px;border-radius:50%;background:var(--pri);color:#fff;margin:22px auto 12px;box-shadow:0 12px 30px rgba(47,62,158,.32);transition:transform .15s}
+.mic:active{transform:scale(.96)}
+.mic svg{width:66px;height:66px;stroke-width:1.7}
+.mic.on{background:var(--bad);animation:ring 1.1s infinite}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(179,38,30,.45)}100%{box-shadow:0 0 0 28px rgba(179,38,30,0)}}
+.micl{font-weight:700;font-size:1.15em}
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 6px 6px 18px;margin-top:20px;color:var(--mute)}
+.search input{flex:1;border:0;outline:0;background:none;min-width:0;color:var(--ink);padding:8px 0}
+.search button{background:var(--pri2);color:var(--pri);font-weight:700;padding:10px 20px;border-radius:99px}
+.heard{margin-top:12px}
+.cont{display:flex;align-items:center;gap:14px;background:var(--pri);color:#fff;border-radius:24px;padding:18px;margin-top:22px;width:100%;box-shadow:0 10px 24px rgba(47,62,158,.25)}
+.cont small{display:block;opacity:.85;line-height:1.3}.cont b{display:block;font-size:1.12em;line-height:1.25;margin:2px 0}
+.cont .play{width:56px;height:56px;border-radius:50%;background:#fff;color:var(--pri);display:grid;place-items:center;flex:none;margin-left:auto}
+.appico{position:relative;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;flex:none;font-weight:700;font-size:1.5em;color:#fff;overflow:hidden}
+.logo-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.logo-img.full{object-fit:cover}
+.appico{border:1px solid rgba(0,0,0,.06)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:150px;width:100%}
+.tile b{line-height:1.25}.tile small{color:var(--mute);line-height:1.3;font-size:.9em}
+.tile .tag{font-size:.78em;font-weight:600;background:var(--line);color:var(--mute);border-radius:99px;padding:2px 10px}
+.tile.soon .appico{filter:grayscale(.5);opacity:.7}
+</style>
+
+<style>
+/* lesson chrome */
+.ltop{display:flex;align-items:center;gap:12px}
+.prog{flex:1;text-align:center;font-size:.85em;color:var(--mute)}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:3px}
+.bar i{display:block;height:100%;background:var(--pri);border-radius:9px;transition:width .35s}
+.device{margin-top:14px;border-radius:26px;border:3px dashed #C9852A;background:var(--sun2);overflow:hidden;box-shadow:0 0 0 6px rgba(244,165,28,.14)}
+.device.safety{border-color:var(--ok);background:var(--ok2);box-shadow:0 0 0 6px rgba(30,127,92,.12)}
+.band{background:var(--sun);color:#3a2600;text-align:center;font-weight:700;padding:5px}
+.safety .band{background:var(--ok);color:#fff}
+.scr{position:relative;background:#fff;margin:8px;border-radius:18px;height:400px;overflow:hidden;display:flex;flex-direction:column;font:14px/1.35 system-ui,-apple-system,Roboto,sans-serif;color:#202124}
+.scr::after{content:"PRACTICE";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);font:800 54px/1 Hind,sans-serif;letter-spacing:.08em;color:rgba(200,80,40,.10);pointer-events:none}
+.sheet{background:var(--card);border-radius:24px;padding:12px 18px 18px;margin-top:14px;border:1px solid var(--line)}
+.grab{width:44px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 12px}
+.say{font-size:1.12em;line-height:1.45}
+.hot{position:relative;z-index:2;box-shadow:0 0 0 3px #EE6A10,0 0 0 9px rgba(238,106,16,.22)!important;animation:hot 1.2s ease-in-out infinite alternate}
+@keyframes hot{to{box-shadow:0 0 0 3px #EE6A10,0 0 0 14px rgba(238,106,16,.08)!important}}
+.hand{position:absolute;right:-10px;bottom:-18px;width:36px;height:36px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);display:grid;place-items:center;color:#555;pointer-events:none;animation:tap 1.2s infinite}
+@keyframes tap{50%{transform:translateY(-5px)}}
+.hand svg{width:20px;height:20px}
+</style>
+
+<style>
+/* practice phone screens */
+.sbar{display:flex;justify-content:space-between;padding:7px 14px 4px;font-size:12px;font-weight:600}
+.wall{flex:1;background:linear-gradient(165deg,#24577a,#5a8fa8 55%,#d9a36a);color:#fff;display:flex;flex-direction:column}
+.clock{font-size:44px;font-weight:300;padding:6px 18px 0;line-height:1}.date{padding:2px 18px 10px;font-size:13px}
+.agrid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:8px 12px}
+.app{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;color:#fff;border-radius:16px;padding:4px 0}
+.app i,.app .appico{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:22px;font-weight:700;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.fsearch{margin:auto 14px 12px;background:rgba(255,255,255,.92);color:#555;border-radius:99px;padding:9px 16px;font-size:13px}
+.tp-head{background:#E6ECFF;padding:4px 12px 14px}
+.tp-search{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:99px;padding:8px 8px 8px 14px;color:#666;font-size:13px}
+.av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px 10px 6px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:11.5px;line-height:1.2;border-radius:14px;padding:4px 2px}
+.act i{width:52px;height:52px;border-radius:16px;background:#DCE4FF;color:#2F3E9E;display:grid;place-items:center;font-style:normal;font-size:22px}
+.ppl{display:flex;gap:12px;padding:8px 14px;font-size:11px;text-align:center}
+.ppl span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.ppl .av{width:42px;height:42px;font-size:15px}
+.cam{flex:1;background:radial-gradient(circle at 50% 40%,#3b3b3b,#0e0e0e);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff}
+.qr{background:#fffaf0;color:#222;border-radius:12px;padding:10px 12px;text-align:center;width:170px;font-size:11px;font-weight:700;position:relative}
+.qr>svg{width:120px;height:120px;display:block;margin:6px auto}
+.corner{position:absolute;inset:-14px;border:3px solid transparent;border-image:linear-gradient(90deg,#4285f4,#34a853,#fbbc05,#ea4335) 1;pointer-events:none;clip-path:polygon(0 0,22% 0,22% 3px,3px 3px,3px 22%,0 22%,0 78%,3px 78%,3px calc(100% - 3px),22% calc(100% - 3px),22% 100%,78% 100%,78% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 78%,100% 78%,100% 22%,calc(100% - 3px) 22%,calc(100% - 3px) 3px,78% 3px,78% 0,100% 0)}
+.gal{background:rgba(255,255,255,.18);border-radius:99px;padding:6px 14px;font-size:12px}
+.camsheet{background:#fff;color:#222;padding:12px;text-align:center;font-size:13px}
+.payee{display:flex;flex-direction:column;align-items:center;padding:14px 12px 6px;gap:4px;text-align:center}
+.payee .av{width:54px;height:54px;font-size:22px;background:#5f6368}
+.payee .nm{font-size:15px;border-radius:8px;padding:2px 6px}
+.payee .nm.mark{box-shadow:0 0 0 2px #EE6A10}
+.vf{font-size:11.5px;color:#444}.vf b{font-weight:700}
+.amt{font-size:42px;font-weight:400;text-align:center;line-height:1.1}.amt small{font-size:24px;vertical-align:8px;margin-right:2px}
+.addn{align-self:center;background:#eef0f3;border-radius:8px;padding:3px 12px;font-size:12px;color:#555;margin-top:4px}
+.board{background:#2b2b2b;color:#ffd77a;text-align:center;font-weight:800;letter-spacing:.06em;font-size:13px;padding:8px;margin:8px;border-radius:8px;border:2px solid #8a6b2a}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:8px 10px 10px;margin-top:auto;background:#f6f7f9}
+.key{height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;font-size:19px;box-shadow:0 1px 0 rgba(0,0,0,.08);text-align:center}
+.key.go{background:#3367d6;color:#fff}
+.fab{align-self:flex-end;margin:auto 16px 18px;width:56px;height:56px;border-radius:50%;background:#3367d6;color:#fff;display:grid;place-items:center;font-size:24px}
+.banksheet{margin-top:auto;background:#fff;border-top:1px solid #e3e3e3;border-radius:16px 16px 0 0;padding:12px 14px;box-shadow:0 -4px 14px rgba(0,0,0,.08)}
+.bankrow{display:flex;align-items:center;gap:10px;padding:10px 0}
+.paybtn{display:block;width:100%;text-align:center;background:#3367d6;color:#fff;border-radius:99px;padding:11px;font-weight:600;font-size:15px}
+.pinhead{display:flex;justify-content:space-between;padding:8px 14px;font-weight:600;border-bottom:1px solid #eee}
+.pinto{background:#f1f3f4;padding:6px 14px;font-size:12px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px}.pinto b{text-align:right}
+.dots{display:flex;justify-content:center;gap:16px;padding:12px;font-size:20px}
+.dots span{width:30px;border-bottom:2px solid #333;text-align:center;height:28px}
+.pnote{background:#fff3cd;color:#6b4a00;font-size:11.5px;margin:0 14px;padding:6px 10px;border-radius:8px;text-align:center}
+.done{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:4px;text-align:center}
+.tick{width:70px;height:70px;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center;margin-bottom:8px}
+.tick svg{width:38px;height:38px;stroke-width:3}
+.donebtn{background:#3367d6;color:#fff;border-radius:99px;padding:9px 28px;font-weight:600;margin-top:16px}
+.req{margin:14px;border:1px solid #eee;border-radius:14px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.req .row{display:flex;gap:10px;align-items:center;margin:10px 0}
+.req .warnmsg{background:#fff3e0;color:#7a4b00;border-radius:8px;padding:8px;font-size:12.5px;margin:8px 0}
+.req .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.req .btns>*{text-align:center;padding:10px;border-radius:99px;font-weight:600}
+.dec{background:#fff;border:1px solid #c8cbd0}.payx{background:#3367d6;color:#fff}
+</style>
+
+<style>
+/* other pages */
+.lhead{display:flex;align-items:center;gap:14px;margin-top:18px}
+.badge{width:96px;height:96px;border-radius:50%;background:var(--ok2);color:var(--ok);display:grid;place-items:center;margin:26px auto 10px}
+.badge svg{width:52px;height:52px;stroke-width:2.4}
+.steps{list-style:none;padding:0;margin:14px 0 0;counter-reset:s}
+.steps>li{counter-increment:s;display:flex;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:10px}
+.steps>li::before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:.9em}
+.steps>li>div{flex:1;min-width:0}
+.steps details{border:0;padding:0;margin-top:6px;background:none}
+.steps summary{color:var(--pri);font-size:.9em}
+.mini{margin-top:8px;border:2px dashed #C9852A;border-radius:18px;background:var(--sun2);padding:2px;max-width:300px}
+.mini .scr{height:360px;margin:4px;pointer-events:none}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.rate button{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 6px;text-align:center;font-weight:600}
+.rate button span{display:block;font-size:1.8em}
+.rate button.on{border-color:var(--pri);background:var(--pri2)}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}.meter i{display:block;height:100%;background:var(--ok)}
+.alert{display:flex;gap:14px;align-items:center;background:var(--bad2);border-radius:22px;padding:18px;margin-top:14px;color:#6d1712}
+.alert .num{font-size:1.7em;font-weight:700;line-height:1}
+.onb-bar{display:flex;gap:6px;margin:8px 0 22px}.onb-bar i{flex:1;height:6px;border-radius:9px;background:var(--line)}.onb-bar i.d{background:var(--pri)}
+.foot{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;padding:12px 18px 18px;background:linear-gradient(transparent,var(--bg) 30%)}
+.foot .primary{margin:0}
+</style>
+
+<div class="wrap" id="app"></div>
+
+<script>
+/* ---------- state ---------- */
+let S={lang:'en',big:false,voice:true,onb:false,done:false,rate:'',safe:[],prog:null};
+try{Object.assign(S,JSON.parse(localStorage.aangan2||'{}'))}catch(e){}
+const save=()=>{try{localStorage.aangan2=JSON.stringify(S)}catch(e){}};
+const L=(e,h)=>S.lang==='hi'?h:e;
+let V={p:'home'},timer,rec=null;
+const app=document.getElementById('app');
+
+/* ---------- icons ---------- */
+const P={mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',set:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>',shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.5-2.7L4 15a1.6 1.6 0 0 1 2.5-2L8 15"/>',list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',chev:'<path d="m9 6 6 6-6 6"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',spk:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',prev:'<path d="M6 5v14M19 5 9 12l10 7z"/>',next:'<path d="M18 5v14M5 5l10 7-10 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',check:'<path d="m5 12 5 5 9-10"/>',share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',back:'<path d="M19 12H5M11 6l-6 6 6 6"/>',phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',redo:'<path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/>'};
+const I=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true" ${s}>${P[n]}</svg>`;
+const logo=`<svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="3" width="34" height="34" rx="11" fill="#2F3E9E"/><rect x="11" y="11" width="18" height="18" rx="5" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="3.6" fill="#F4A51C"/></svg>`;
+/* ---------- YOUR APPS AND LOGOS ----------
+   Put each logo next to index.html with the file name shown below
+   (square PNG, 192x192 or bigger). Change "name" and "look" to match.
+   If a logo file is missing, Aangan shows its own simple icon instead. */
+const APPS={
+ pay:   {name:'Google Pay', logo:'pay.png',    bg:'#fff',    glyph:'<span style="color:#2F3E9E">₹</span>',
+         look:{en:'the white icon with blue, green, yellow and red shapes', hi:'सफ़ेद आइकन, जिस पर नीले, हरे, पीले और लाल रंग की आकृतियाँ हैं'}},
+ chat:  {name:'WhatsApp',   logo:'chat.png',   bg:'#00BC39', glyph:'💬', full:true},
+ ride:  {name:'Uber',       logo:'ride.png',   bg:'#111',    glyph:'🚕', full:true},
+ rapido:{name:'Rapido',     logo:'rapido.png', bg:'#FFC91B', glyph:'🛵', full:true},
+ maps:  {name:'Maps',       logo:'maps.png',   bg:'#fff',    glyph:'📍'},
+ bank:  {name:'YONO SBI',   logo:'bank.png',   bg:'#4B1278', glyph:'🏦', full:true}
+};
+const PAY=APPS.pay.name;
+const appIco=(k,sz=58,rad)=>{const a=APPS[k];return `<span class="appico" style="width:${sz}px;height:${sz}px;background:${a.bg};${rad?`border-radius:${rad}px;`:''}">${a.glyph}${a.logo?`<img class="logo-img${a.full?' full':''}" src="${a.logo}" alt="" onerror="this.remove()">`:''}</span>`};
+const tryPayIco=(sz=58)=>appIco('pay',sz);
+
+/* ---------- speech out ---------- */
+function hush(){clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}setTalk(false)}
+function setTalk(on){const c=document.getElementById('talk');if(c){c.classList.toggle('talk',on);c.innerHTML=I('spk')+(on?L('Speaking…','बोल रहा है…'):L('Listen again','फिर सुनें'))}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang=S.lang==='hi'?'hi-IN':'en-IN';u.rate=.88;const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').startsWith(u.lang.slice(0,2)));if(v)u.voice=v;u.onstart=()=>setTalk(true);u.onend=u.onerror=()=>setTalk(false);speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- actions ---------- */
+let acts=[];
+const b=(html,fn,cls='primary',extra='')=>`<button class="${cls}" ${extra} data-a="${acts.push(fn)-1}">${html}</button>`;
+app.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t)acts[t.dataset.a](e)});
+const go=(p,o={})=>{hush();stopListen(true);V={p,...o};render();scrollTo(0,0)};
+const opt=(ic,t,s,fn,on,chev=true)=>b(`<span class="ci">${ic}</span><span><b>${t}</b>${s?`<small>${s}</small>`:''}</span>${chev?`<span class="chev">${on?I('check'):I('chev')}</span>`:''}`,fn,'opt'+(on?' on':''));
+const nav=()=>`<nav class="nav" aria-label="Main">${[['home','home',L('Learn','सीखें')],['safe','shield',L('Stay safe','सुरक्षा')],['help','help',L('Help','मदद')]].map(([p,i,t])=>b(`<span class="ic">${I(i)}</span>${t}`,()=>go(p),V.p===p?'on':'',V.p===p?'aria-current="page"':'')).join('')}</nav>`;
+
+/* ---------- voice search ---------- */
+const TOPICS=[
+ {to:()=>go('lesson'),w:['pay','shop','qr','upi','scan','money','payment','store','send','पैसे','पैसा','भुगतान','दुकान','स्कैन','क्यूआर','यूपीआई','पेमेंट']},
+ {to:()=>go('safe'),w:['scam','fraud','fake','safe','otp','arrest','cheat','call','message','धोखा','ठगी','सुरक्षा','फ्रॉड','नकली','कॉल']}
+];
+function find(q){q=(q||'').toLowerCase().trim();if(!q)return;const t=TOPICS.find(t=>t.w.some(w=>q.includes(w)));if(t){t.to();return}V.heard=q;V.miss=true;render()}
+function stopListen(silent){if(rec){try{rec.abort()}catch(e){}rec=null}if(!silent){V.listening=false}}
+function listen(){
+ if(rec){stopListen();render();return}
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!R){V.miss=false;V.heard='';V.msg=L('Voice search is not available in this browser. Please open Aangan in Chrome, or type below.','इस ब्राउज़र में आवाज़ से खोज नहीं चलती। Chrome में खोलें या नीचे लिखें।');render();return}
+ hush();rec=new R();rec.lang=S.lang==='hi'?'hi-IN':'en-IN';rec.interimResults=true;rec.maxAlternatives=1;
+ V.listening=true;V.msg='';V.miss=false;V.heard='';render();
+ let finalText='';
+ rec.onresult=e=>{const t=[...e.results].map(r=>r[0].transcript).join(' ');const q=document.getElementById('q');if(q)q.value=t;const h=document.getElementById('heard');if(h)h.textContent='“'+t+'”';if(e.results[e.results.length-1].isFinal)finalText=t};
+ rec.onerror=e=>{rec=null;V.listening=false;V.msg=e.error==='not-allowed'||e.error==='service-not-allowed'?L('Please allow the microphone, then tap again.','कृपया माइक्रोफ़ोन की अनुमति दें, फिर दोबारा दबाएँ।'):e.error==='no-speech'?L("I didn't hear anything. Tap and speak again.",'कुछ सुनाई नहीं दिया। दबाकर फिर बोलिए।'):L('Voice search stopped. Please try again or type.','आवाज़ से खोज रुक गई। फिर कोशिश करें या लिखें।');render()};
+ rec.onend=()=>{if(!rec)return;rec=null;V.listening=false;if(finalText)find(finalText);else render()};
+ try{rec.start()}catch(e){rec=null;V.listening=false;render()}
+}
+
+/* ---------- lesson content ---------- */
+const SHOP='LAKSHMI GENERAL STORE';
+const STEPS=()=>[
+ {k:'apps',t:L(`Find <b>${PAY}</b>. It is ${APPS.pay.look.en}. Tap it.`,`<b>${PAY}</b> ढूँढिए। ${APPS.pay.look.hi}। उसे दबाइए।`)},
+ {k:'pay',t:L(`This is ${PAY}. To pay at a shop, tap <b>Scan QR</b>, the first button.`,`यह ${PAY} है। दुकान पर पैसे देने के लिए पहला बटन <b>QR स्कैन</b> दबाइए।`)},
+ {k:'scan',t:L("The camera opens. In real life, hold your phone still and it scans by itself. For practice, <b>tap the QR code</b>.","कैमरा खुल गया। असली में फ़ोन स्थिर रखिए, वह खुद स्कैन करता है। अभ्यास के लिए <b>QR कोड दबाइए</b>।")},
+ {k:'name',t:L("Wait! <b>Look at the name before you pay.</b> The shop board says Lakshmi General Store. Does the name on the screen match?","रुकिए! <b>पैसे देने से पहले नाम देखिए।</b> दुकान के बोर्ड पर लक्ष्मी जनरल स्टोर लिखा है। क्या स्क्रीन पर वही नाम है?"),q:[[L("Yes, the name matches","हाँ, नाम वही है"),1],[L("I don't need to check","देखने की ज़रूरत नहीं"),0]],y:L("Well done. Checking the name keeps your money safe.","शाबाश। नाम देखने से आपका पैसा सुरक्षित रहता है।"),n:L("It is worth a quick look. If the QR code is wrong, the money goes to someone else.","एक बार देखना ज़रूरी है। गलत QR हो तो पैसा किसी और को चला जाता है।")},
+ {k:'amt',t:L("The shopkeeper asked for 50 rupees. <b>Press 5, then 0.</b>","दुकानदार ने 50 रुपये माँगे। <b>पहले 5, फिर 0 दबाइए।</b>")},
+ {k:'next',t:L("50 rupees is entered. Now tap the <b>round blue arrow</b>.","50 रुपये लिख गए। अब <b>गोल नीला तीर</b> दबाइए।")},
+ {k:'bank',t:L("Money will go from this bank account. Tap the blue <b>Pay ₹50</b> button.","पैसे इस बैंक खाते से जाएँगे। नीला <b>₹50 दें</b> बटन दबाइए।")},
+ {k:'pin',t:L("Now type <b>any 4 numbers</b>. This is practice, so never type your real PIN here.","अब <b>कोई भी 4 अंक</b> दबाइए। यह अभ्यास है, यहाँ असली PIN कभी न डालें।")},
+ {k:'ok',t:L("Now press the <b>tick</b> at the bottom right to confirm.","पक्का करने के लिए नीचे दाईं ओर <b>✓</b> दबाइए।")},
+ {k:'paid',t:L("Done! <b>50 rupees went to Lakshmi General Store.</b> Show this screen to the shopkeeper, then tap Done.","हो गया! <b>50 रुपये लक्ष्मी जनरल स्टोर को चले गए।</b> यह स्क्रीन दुकानदार को दिखाइए, फिर 'हो गया' दबाइए।")},
+ {k:'req',safe:1,t:L("Let's do a quick safety check. This call is pretend. Someone says: <b>“I am sending you 5,000 rupees. Just enter your PIN.”</b> Should you enter your PIN?","एक छोटी सुरक्षा जाँच। यह कॉल नकली है। कोई कहता है: <b>“मैं आपको 5,000 रुपये भेज रहा हूँ, बस PIN डालिए।”</b> क्या PIN डालेंगे?"),q:[[L("Yes, I'll get the money","हाँ, पैसे मिल जाएँगे"),0],[L("No. Receiving money needs no PIN.","नहीं। पैसे पाने में PIN नहीं लगता।"),1]],y:L("Well done! You never need a PIN to receive money.","शाबाश! पैसे पाने के लिए PIN कभी नहीं लगता।"),n:L("That would send 5,000 rupees away from you. A PIN only ever sends money out.","इससे आपके 5,000 रुपये चले जाते। PIN डालने से पैसा सिर्फ़ जाता है।")},
+ {k:'dec',safe:1,t:L("Now say no to this request. Tap <b>Decline</b>.","अब इस माँग को मना कीजिए। <b>मना करें</b> दबाइए।")}
+];
+const READ={apps:L('Open your payment app (Google Pay, PhonePe, Paytm or your bank app).','अपना भुगतान ऐप खोलें (Google Pay, PhonePe, Paytm या बैंक ऐप)।'),pay:L("Tap the scan button. It usually shows a square scanner icon.","स्कैन वाला बटन दबाएँ। उस पर अक्सर चौकोर स्कैनर का निशान होता है।"),scan:L("Point the camera at the shop's QR code. It scans by itself.","कैमरे को दुकान के QR कोड पर रखें। वह खुद स्कैन करेगा।"),name:L("Check that the name on screen matches the shop. If it doesn't, don't pay.","स्क्रीन का नाम दुकान से मिलाएँ। न मिले तो पैसे न दें।"),amt:L('Type the amount you want to pay.','जितने पैसे देने हैं, वह लिखें।'),next:L('Tap the arrow to continue.','आगे बढ़ने के लिए तीर दबाएँ।'),bank:L('Check the bank account, then tap Pay.','बैंक खाता देखें, फिर भुगतान दबाएँ।'),pin:L('Type your own UPI PIN. Cover the screen with your hand. Never tell your PIN to anyone.','अपना UPI PIN डालें। हाथ से स्क्रीन ढकें। PIN किसी को न बताएँ।'),ok:L('Press the tick to confirm.','पक्का करने के लिए ✓ दबाएँ।'),paid:L('Show the success screen to the shopkeeper, then tap Done.','सफल भुगतान की स्क्रीन दुकानदार को दिखाएँ, फिर Done दबाएँ।')};
+
+const qrSvg=()=>{let r='';for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(a,c)=>a>=c&&a<c+7;const inF=(f(x,0)&&f(y,0))||(f(x,14)&&f(y,0))||(f(x,0)&&f(y,14));let on;if(inF){const lx=x%14===x?x:x-14,ly=y%14===y?y:y-14;const d=Math.max(Math.abs(lx-3),Math.abs(ly-3));on=d!==2}else on=((x*13+y*7+x*y*3)%5)<2;if(on)r+=`<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`}return `<svg viewBox="0 0 21 21" aria-hidden="true">${r}</svg>`};
+const handHtml=`<span class="hand">${I('hand')}</span>`;
+const sbar=(dark)=>`<div class="sbar" style="${dark?'color:#fff':''}"><span>10:30</span><span>4G ▮▮▮ 82%</span></div>`;
+
+function screen(k,demo){
+ const n=V.typed||'';
+ const T=(html,hot,cls,fn,style='')=>{if(demo)return `<div class="${cls}${hot?' hot':''}" style="${style}">${html}${hot?handHtml:''}</div>`;return b(html+(hot?handHtml:''),hot?fn:()=>{V.nudge=true;render()},cls+(hot?' hot':''),`style="${style}"`)};
+ const payee=(mark)=>`<div class="payee"><span class="av">L</span><span class="nm${mark?' mark':''}">Paying ${SHOP}</span><span class="vf">✓ Banking name: <b>${SHOP}</b></span></div>`;
+ const keys=(fn,isHot)=>`<div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(d=>T(String(d),isHot(d),'key'+(d==='✓'?' go':''),()=>fn(d))).join('')}</div>`;
+ switch(k){
+ case'apps':{const a=[['Gallery','🖼','#E8711A'],['Camera','📷','#5f6368'],['Settings','⚙','#455A64'],['Clock','⏰','#3949AB'],['chat'],['pay'],['bank'],['maps'],['ride'],['rapido']];return `<div class="wall">${sbar(1)}<div class="clock">10:30</div><div class="date">${L('Friday, 23 October','शुक्रवार, 23 अक्टूबर')}</div><div class="agrid">${a.map(([nm,g,c])=>APPS[nm]?T(`${appIco(nm,48,15)}${APPS[nm].name}`,nm==='pay','app',next):T(`<i style="background:${c}">${g}</i>${nm}`,0,'app')).join('')}</div><div class="fsearch">🔍 Search</div></div>`}
+ case'pay':return `${sbar()}<div class="tp-head"><div class="tp-search"><span>🔍 Pay friends and shops</span><span class="av" style="background:#E8711A">K</span></div><div style="margin-top:12px;font-size:15px">Pay at any shop with UPI</div></div><div class="acts">${[['⌗','Scan QR',1],['👤','Pay anyone'],['🏦','Bank transfer'],['📱','Recharge']].map(([g,t,h])=>T(`<i>${g}</i>${t}`,h,'act',next)).join('')}</div><div style="padding:8px 14px 0;font-weight:600">People</div><div class="ppl">${[['S','#c0392b','Sunita'],['R','#16a085','Ramesh'],['P','#8e44ad','Pinky'],['D','#d35400','Dr. Rao']].map(([a,c,t])=>`<span><span class="av" style="background:${c}">${a}</span>${t}</span>`).join('')}</div>`;
+ case'scan':return `<div class="cam">${T(`<span class="corner"></span>${SHOP}${qrSvg()}<span style="font-weight:400">Scan and pay with any UPI app</span>`,1,'qr',next)}<span class="gal">🖼 Upload from gallery</span></div><div class="camsheet"><b>Scan any QR code to pay</b><br><span style="color:#666;font-size:12px">${PAY} · any UPI app</span></div>`;
+ case'name':return `<div class="board">🏪 ${SHOP}</div>${payee(1)}<div class="amt"><small>₹</small>0</div><span class="addn">Add note</span>`;
+ case'amt':return `${sbar()}${payee()}<div class="amt"><small>₹</small>${n||0}</div>`+keys(d=>{if(String(d)==='50'[n.length]){V.typed=n+d;if(V.typed==='50')next();else render()}else{V.nudge=true;render()}},d=>!demo&&String(d)==='50'[n.length]||demo&&d===5);
+ case'next':return `${sbar()}${payee()}<div class="amt"><small>₹</small>50</div><span class="addn">Add note</span>`+T('➜',1,'fab',next);
+ case'bank':return `${sbar()}${payee()}<div class="amt"><small>₹</small>50</div><div class="banksheet"><div style="font-weight:600">Choose account to pay with</div><div class="bankrow"><span class="av" style="background:#eef0f5;color:#2F3E9E">🏦</span><span>Practice Bank ••••0000<br><span style="font-size:12px;color:#666">Savings account</span></span></div>${T('Pay ₹50',1,'paybtn',next)}</div>`;
+ case'pin':case'ok':{const full=k==='ok';const cnt=full?4:n.length;return `<div class="pinhead"><span>XXXX0000</span><span style="font-size:11px;border:1px solid #999;border-radius:4px;padding:0 4px">UPI</span></div><div class="pinto"><span>To:</span><b>${SHOP}</b><span>Sending:</span><b>₹ 50.00</b></div><div style="text-align:center;font-size:12px;margin-top:10px;letter-spacing:.04em">ENTER 4-DIGIT UPI PIN</div><div class="dots">${[0,1,2,3].map(i=>`<span>${i<cnt?'•':''}</span>`).join('')}</div><div class="pnote">Practice only: type any 4 numbers. Never your real PIN.</div>`+keys(d=>{if(full){if(d==='✓')next();else{V.nudge=true;render()}}else if(typeof d==='number'){V.typed=n+'•';if(V.typed.length===4)next();else render()}},d=>full?d==='✓':typeof d==='number')}
+ case'paid':return `${sbar()}<div class="done"><span class="tick">${I('check')}</span><div style="font-size:30px">₹ 50.00</div><div style="color:#555">Paid to</div><div style="font-size:16px">${SHOP}</div><div class="vf">✓ Banking name: <b>${SHOP}</b></div><div style="font-size:12px;color:#666">Today, 10:31 am</div>${T('Done',1,'donebtn',next)}</div>`;
+ default:return `${sbar()}<div class="req"><div style="font-weight:600">Payment request</div><div class="row"><span class="av" style="background:#5f6368">U</span><span><b>UNKNOWN NUMBER</b><br><span style="color:#B3261E;font-size:12px">Not in your contacts</span></span></div><div style="font-size:30px">₹5,000</div><div class="warnmsg">“Prize money! Enter PIN to receive”</div><div class="btns">${T('Decline',k==='dec','dec',next)}<div class="payx">Pay</div></div></div>`;
+ }
+}
+function next(){const s=STEPS(),i=V.i+1;if(i>=s.length){if(V.p==='try'){S.done=true;S.prog=null;save();go('finish')}else go('lesson',{watched:true})}else{if(V.p==='try'){S.prog=i;save()}V={p:V.p,i,play:V.play};render();scrollTo(0,0)}}
+
+/* ---------- safety content ---------- */
+const COURSES=()=>[
+ [L('“Digital arrest” calls','“डिजिटल अरेस्ट” कॉल'),'👮',[L('A caller says they are police or a government officer. On a video call they say you are under arrest.','फ़ोन करने वाला खुद को पुलिस या सरकारी अफ़सर बताता है और वीडियो कॉल पर कहता है कि आप गिरफ़्तार हैं।'),L('They scare you, tell you to keep it secret, and ask you to move money to “clear your name”.','वे डराते हैं, किसी को न बताने को कहते हैं, और “नाम साफ़ करने” के लिए पैसे भेजने को कहते हैं।'),L('Hang up. Real police never arrest anyone on a video call. Tell your family and call 1930.','फ़ोन काट दीजिए। असली पुलिस वीडियो कॉल पर गिरफ़्तार नहीं करती। परिवार को बताइए और 1930 पर कॉल कीजिए।')]],
+ [L('“Your account is blocked”','“आपका खाता बंद है”'),'🔒',[L('A message says your bank account will close today unless you tap a link or update KYC.','संदेश आता है कि लिंक दबाकर KYC न किया तो आपका खाता आज बंद हो जाएगा।'),L('The link opens a copy of a bank page. It collects your password, card number or OTP.','लिंक नकली बैंक पेज खोलता है और आपका पासवर्ड, कार्ड नंबर या OTP ले लेता है।'),L("Don't tap the link. Call the number printed on the back of your bank card.",'लिंक न दबाएँ। बैंक कार्ड के पीछे छपे नंबर पर कॉल करें।')]],
+ [L('Fake investment groups','नकली निवेश ग्रुप'),'📈',[L('Someone adds you to a chat group where members share screenshots of huge daily profits.','कोई आपको ऐसे ग्रुप में जोड़ता है जहाँ लोग रोज़ के बड़े मुनाफ़े के स्क्रीनशॉट डालते हैं।'),L('The profits are made up. When you try to take money out, they ask for more and more fees.','मुनाफ़ा झूठा होता है। पैसे निकालने पर वे बार-बार फ़ीस माँगते हैं।'),L('Leave the group and block the number. No honest investment promises quick, fixed profits.','ग्रुप छोड़िए और नंबर ब्लॉक कीजिए। कोई सच्चा निवेश जल्दी और पक्के मुनाफ़े का वादा नहीं करता।')]]
+];
+const QUIZ=()=>[
+ [L('“Share the OTP so we can cancel your wrong order.”','“गलत ऑर्डर रद्द करने के लिए OTP बताइए।”'),0,L('Never share an OTP with anyone, even if they sound official.','OTP किसी को न बताएँ, चाहे वह कितना भी सरकारी लगे।')],
+ [L('Bank SMS: “₹500 debited. Not you? Call the number on your card.”','बैंक SMS: “₹500 कटे। आपने नहीं किया? कार्ड पर छपे नंबर पर कॉल करें।”'),1,L('It asks for nothing secret and points you to a number you already have.','यह कुछ गुप्त नहीं माँगता और उसी नंबर पर भेजता है जो आपके पास है।')],
+ [L('“Your electricity will be cut tonight. Pay on this link now.”','“आज रात बिजली कटेगी। इस लिंक पर तुरंत भुगतान करें।”'),0,L('Rushing you plus a link is a warning sign. Check with your electricity office.','जल्दबाज़ी और लिंक खतरे का निशान है। बिजली दफ़्तर से पूछें।')],
+ [L('“You won a lottery! Enter your PIN to receive it.”','“आपकी लॉटरी लगी! पाने के लिए PIN डालें।”'),0,L('Receiving money never needs a PIN.','पैसे पाने में PIN कभी नहीं लगता।')],
+ [L('A map app asks for your location while you look up directions.','रास्ता देखते समय नक्शा ऐप लोकेशन माँगता है।'),1,L('Maps need it for directions. Choose “Only while using the app”.','रास्ते के लिए ज़रूरी है। “सिर्फ़ ऐप चलाते समय” चुनें।')],
+ [L('An advert says: “Your phone has 5 viruses! Clean it now.”','विज्ञापन: “आपके फ़ोन में 5 वायरस! अभी साफ़ करें।”'),0,L('Close it and install nothing from it.','उसे बंद करें, उससे कुछ इंस्टॉल न करें।')]
+];
+
+/* ---------- pages ---------- */
+const greet=()=>{const h=new Date().getHours();return h<12?L('Good morning','सुप्रभात'):h<17?L('Good afternoon','नमस्ते'):L('Good evening','शुभ संध्या')};
+const topbar=(title)=>`<div class="head">${b(I('back')+L('Back','वापस'),()=>go(V.from||'home'),'pill')}${title?`<b>${title}</b>`:''}<span style="width:40px"></span></div>`;
+const pages={
+ onboard(){const s=V.s||0;const steps=2;
+  return `<div class="onb-bar">${Array.from({length:steps},(_,j)=>`<i class="${j<=s?'d':''}"></i>`).join('')}</div><div class="logo">${logo}Aangan</div><p class="sub" style="margin-top:6px">${L('Learn phone tasks, without the fear.','फ़ोन के काम सीखिए, बिना डर के।')}</p>`+
+  (s===0?`<h1 style="margin-top:28px">Choose your language</h1><p class="sub">अपनी भाषा चुनिए</p>`+opt('A','English','',()=>{S.lang='en';render()},S.lang==='en')+opt('अ','हिंदी','Hindi',()=>{S.lang='hi';render()},S.lang==='hi')
+  :`<h1 style="margin-top:28px">${L('Which text is easier to read?','कौन-से अक्षर पढ़ने में आसान हैं?')}</h1>`+opt('<span style="font-size:.8em">Aa</span>',L('Regular text','सामान्य अक्षर'),L('Like this','ऐसे'),()=>{S.big=false;render()},!S.big)+opt('Aa',L('Bigger text','बड़े अक्षर'),`<span style="font-size:1.2em">${L('Like this','ऐसे')}</span>`,()=>{S.big=true;render()},S.big))+
+  `<div class="foot">${b(s===0?L('Next','आगे'):L('Start learning','सीखना शुरू करें'),()=>{if(s===0){V.s=1;render()}else{S.onb=true;save();go('home')}})}</div>`},
+
+ home(){const st=STEPS().length;
+  return `<div class="head"><div class="logo">${logo}Aangan</div>${b(I('set')+L('Settings','सेटिंग'),()=>go('settings',{from:'home'}),'pill')}</div>
+  <p class="greet">${greet()}</p><h1>${L('What do you want to learn?','आप क्या सीखना चाहते हैं?')}</h1>
+  <div class="center">${b(I('mic'),listen,'mic'+(V.listening?' on':''),`aria-label="${L('Tap and speak','दबाकर बोलिए')}"`)}
+  <p class="micl">${V.listening?L('Listening… speak now','सुन रहा है… अब बोलिए'):L('Tap and speak','दबाकर बोलिए')}</p>
+  <p class="sub">${V.listening?`<span id="heard"></span>`:L('Try saying: “How do I pay at a shop?”','ऐसे बोलिए: “दुकान पर पैसे कैसे दें?”')}</p></div>
+  <form class="search" id="sf">${I('search')}<input id="q" value="${(V.heard||'').replace(/"/g,'&quot;')}" placeholder="${L('Or type here…','या यहाँ लिखिए…')}" aria-label="${L('Search lessons','पाठ खोजें')}"><button type="submit">${L('Search','खोजें')}</button></form>
+  ${V.msg?`<div class="note warn" role="status">${V.msg}</div>`:''}
+  ${V.miss?`<div class="note warn" role="status">${L(`No lesson for “${V.heard}” yet. We’re adding more. Try one of these:`,`“${V.heard}” का पाठ अभी नहीं है। इनमें से कोई आज़माएँ:`)}<div>${b(L('Pay at a shop','दुकान पर भुगतान'),()=>go('lesson'),'chip')}${b(L('Spot scams','धोखा पहचानें'),()=>go('safe'),'chip')}</div></div>`:''}
+  ${S.prog!=null?b(`${tryPayIco()}<span><small>${L('Continue where you left off','जहाँ छोड़ा था, वहीं से')}</small><b>${L('Pay at a shop by scanning a QR code','दुकान पर QR स्कैन करके पैसे दें')}</b><small>${L(`Step ${S.prog+1} of ${st}`,`कदम ${S.prog+1} / ${st}`)}</small></span><span class="play">${I('play')}</span>`,()=>go('try',{i:S.prog}),'cont'):''}
+  <h2>${L('Pick a topic','विषय चुनिए')}</h2><p class="sub">${L('Learn one thing at a time','एक बार में एक चीज़ सीखिए')}</p>
+  <div class="tiles">
+   ${b(`${tryPayIco(52)}<b>${L('Pay at a shop by QR','दुकान पर QR से भुगतान')}</b><small>${S.done?L('✓ Done. Practise any time.','✓ पूरा। कभी भी दोहराएँ।'):L('3 min · no real money','3 मिनट · असली पैसा नहीं')}</small>`,()=>go('lesson'),'tile')}
+   ${b(`<span class="appico" style="width:52px;height:52px;background:var(--ok)">${I('shield','style="width:28px;height:28px"')}</span><b>${L('Spot scams','धोखा पहचानें')}</b><small>${L(`${S.safe.length} of 3 courses done`,`3 में से ${S.safe.length} पूरे`)}</small>`,()=>go('safe'),'tile')}
+   <div class="tile soon">${appIco('chat',52)}<b>${L('Video call on WhatsApp','WhatsApp पर वीडियो कॉल')}</b><span class="tag">${L('Coming soon','जल्द आएगा')}</span></div>
+   <div class="tile soon">${appIco('ride',52)}<b>${L('Book a ride on Uber','Uber पर गाड़ी बुक करें')}</b><span class="tag">${L('Coming soon','जल्द आएगा')}</span></div>
+  </div>`+nav()},
+
+ lesson(){return `<div class="head">${b(I('x')+L('Leave','बाहर'),()=>go('home'),'pill')}</div>
+  <div class="card lhead">${tryPayIco()}<span><span class="sub" style="font-size:.9em">${L('Lesson · 3 min','पाठ · 3 मिनट')}</span><br><b style="font-size:1.08em;line-height:1.25">${L('Pay at a shop by scanning a QR code','दुकान पर QR स्कैन करके पैसे दें')}</b></span></div>
+  <div class="note warn">${L('You are at a shop. The shopkeeper says: “That’s 50 rupees. Scan the QR code to pay.” Nothing here is real, so you can’t lose money.','आप एक दुकान पर हैं। दुकानदार कहता है: “50 रुपये हुए। QR स्कैन करके दे दीजिए।” यहाँ कुछ भी असली नहीं है, आपका पैसा नहीं जाएगा।')}</div>
+  <h2>${L('How do you want to learn?','आप कैसे सीखना चाहेंगे?')}</h2>
+  ${opt(I('hand'),L('Try it myself','खुद करके देखूँ'),L('On a pretend phone. Nothing real happens.','नकली फ़ोन पर। कुछ भी असली नहीं होता।'),()=>go('try',{i:0}))}
+  ${opt(I('play'),L('Watch first','पहले देखूँ'),L('See it done once, with a voice.','आवाज़ के साथ एक बार होते देखें।'),()=>go('watch',{i:0,play:true}))}
+  ${opt(I('list'),L('Read the steps','कदम पढ़ूँ'),L('Go at your own speed.','अपनी रफ़्तार से।'),()=>go('read'))}
+  ${V.watched?`<div class="note">${L('You watched the lesson. Ready to try it yourself?','आपने पाठ देख लिया। अब खुद करके देखें?')}</div>`:''}
+  <hr style="border:0;border-top:1px solid var(--line);margin:28px 0 18px">
+  <p class="center sub">${L('Helping someone learn this?','किसी को यह सिखा रहे हैं?')}</p>
+  <div class="center">${b(I('share')+'<u>'+L('Send this lesson to them','यह पाठ उन्हें भेजें')+'</u>',shareLesson,'',`style="display:inline-flex;gap:8px;align-items:center;color:var(--pri);font-weight:700;margin-top:6px"`)}</div><p id="msg" class="center sub" role="status" style="margin-top:8px"></p>`},
+
+ try(){return lessonView(false)},
+ watch(){return lessonView(true)},
+
+ read(){const s=STEPS().filter(x=>!x.safe);
+  return `<div class="head">${b(I('x')+L('Leave','बाहर'),()=>go('lesson'),'pill')}</div>
+  <div class="lhead">${tryPayIco(40)}<b>${PAY}</b></div><h1 style="margin-top:6px">${L('Pay at a shop by scanning a QR code','दुकान पर QR स्कैन करके पैसे दें')}</h1>
+  <p class="sub" style="margin-top:6px">${L('Open your real payment app and follow these steps one by one.','अपना असली भुगतान ऐप खोलें और ये कदम एक-एक करके करें।')}</p>
+  <div class="note">${L('These steps are for your real phone. Button names may look a little different. Use your own details and never type practice numbers in your real app.','ये कदम असली फ़ोन के लिए हैं। बटन के नाम थोड़े अलग दिख सकते हैं। अपनी जानकारी डालें, अभ्यास वाले अंक असली ऐप में न डालें।')}</div>
+  <div>${b(I('spk')+L('Read all steps aloud','सारे कदम ज़ोर से पढ़ें'),()=>speak(s.map((x,i)=>(i+1)+'. '+READ[x.k]).join(' ')),'chip')}</div>
+  <ol class="steps">${s.map(x=>`<li><div>${READ[x.k]}<details><summary>${L('Show practice picture','अभ्यास तस्वीर दिखाएँ')}</summary><div class="mini"><div class="scr">${screen(x.k,true)}</div></div></details></div></li>`).join('')}</ol>
+  <div class="note warn" style="margin-top:18px"><b>${L('Remember','याद रखें')}</b><br>${L('You never need a PIN to receive money.','पैसे पाने के लिए PIN कभी नहीं लगता।')}</div>
+  ${b(L('Practise first on a pretend phone','पहले नकली फ़ोन पर अभ्यास करें'),()=>go('try',{i:0}))}`+nav()},
+
+ finish(){return `<div class="badge">${I('check')}</div><h1 class="center">${L('Well done!','शाबाश!')}</h1><p class="center sub">${L('You did this lesson yourself.','आपने यह पाठ खुद पूरा किया।')}</p>
+  <h2>${L('Remember','याद रखें')}</h2><ol class="steps"><li><div>${L("Tap the scan button first.","सबसे पहले स्कैन बटन दबाएँ।")}</div></li><li><div>${L("Check the shop's name. If it is different, ask the shopkeeper.","दुकान का नाम जाँचें। अलग हो तो दुकानदार से पूछें।")}</div></li><li><div>${L('Never enter your UPI PIN to receive money.','पैसे पाने के लिए UPI PIN कभी न डालें।')}</div></li></ol>
+  <h2>${L('How was it?','कैसा लगा?')}</h2><div class="rate">${[['easy','😊',L('Easy','आसान')],['ok','😐',L('Okay','ठीक')],['hard','😟',L('Hard','कठिन')]].map(([k,e,t])=>b(`<span>${e}</span>${t}`,()=>{S.rate=k;save();render()},S.rate===k?'on':'',`aria-pressed="${S.rate===k}"`)).join('')}</div>
+  ${S.rate==='hard'?`<div class="note warn">${L('That’s fine. Practising once more usually makes it feel easy.','कोई बात नहीं। एक बार और अभ्यास करने से आसान लगने लगता है।')}</div>`:S.rate?`<div class="note">${L('Thank you! You can now try it in your real payment app.','धन्यवाद! अब इसे अपने असली ऐप में करके देखें।')}</div>`:''}
+  ${b(I('redo')+L('Try it again','फिर से करें'),()=>go('try',{i:0}),'secondary')}${b(L('Back to lessons','पाठों पर वापस'),()=>go('home'))}`+nav()},
+
+ safe(){const d=S.safe.length;
+  return `<h1>${L('Stay safe','सुरक्षित रहें')}</h1><p class="sub">${L('Learn the 3 big scams. Then test yourself.','3 बड़े धोखे पहचानिए। फिर खुद को परखिए।')}</p>
+  <div class="card" style="margin-top:16px"><b>${L('Your progress','आपकी प्रगति')}</b><p class="sub">${L(`${d} of 3 lessons done`,`3 में से ${d} पाठ पूरे`)}</p><div class="meter"><i style="width:${d/3*100}%"></i></div></div>
+  <h2>${L('Lessons','पाठ')}</h2>${COURSES().map((c,i)=>opt(S.safe.includes(i)?I('check'):c[1],c[0],L('3 pages · 2 min','3 पन्ने · 2 मिनट'),()=>go('course',{c:i,n:0}),false)).join('')}
+  ${opt('?',L('Real or fake? Test yourself','असली या नकली? खुद परखें'),L('6 questions','6 सवाल'),()=>go('quiz',{n:0,score:0}))}
+  <h2>${L('Lost money to a scam?','धोखे में पैसे गए?')}</h2>
+  <div class="alert"><span class="round" style="background:#fff;border:0;color:var(--bad)">${I('phone')}</span><span><span class="num">1930</span><br>${L('Call now. It is India’s free cyber crime helpline.','तुरंत कॉल करें। यह भारत की मुफ़्त साइबर अपराध हेल्पलाइन है।')}</span></div>
+  <ol class="steps">${[L('Call 1930 as soon as possible.','जितनी जल्दी हो सके 1930 पर कॉल करें।'),L('Call your bank and block your card or account.','बैंक को कॉल करके कार्ड या खाता रुकवाएँ।'),L('Report it at cybercrime.gov.in.','cybercrime.gov.in पर शिकायत करें।'),L('Keep screenshots and transaction numbers.','स्क्रीनशॉट और लेन-देन नंबर संभालकर रखें।'),L('Change your PIN and passwords.','PIN और पासवर्ड बदलें।'),L('Tell someone you trust. It is not your fault.','किसी भरोसेमंद को बताएँ। इसमें आपकी गलती नहीं है।')].map(x=>`<li><div>${x}</div></li>`).join('')}</ol>`+nav()},
+
+ course(){const c=COURSES()[V.c],h=[L('Spot it','पहचानिए'),L('How they do it','वे कैसे करते हैं'),L('What to do','क्या करें')];
+  return `<div class="ltop">${b(I('x')+L('Leave','बाहर'),()=>go('safe'),'pill')}<div class="prog"><div class="bar"><i style="width:${(V.n+1)/3*100}%"></i></div>${L(`Page ${V.n+1} of 3`,`पन्ना ${V.n+1} / 3`)}</div></div>
+  <div class="center" style="font-size:3.4em;margin-top:24px">${c[1]}</div><p class="center sub">${c[0]}</p><h1 class="center">${h[V.n]}</h1>
+  <div class="card" style="margin-top:18px"><p class="say">${c[2][V.n]}</p>${b(I('spk')+L('Listen','सुनें'),()=>speak(c[2][V.n]),'chip','id="talk"')}</div>
+  ${b(V.n<2?L('Next','आगे'):L('Finish lesson','पाठ पूरा करें'),()=>{if(V.n<2){V.n++;hush();render()}else{if(!S.safe.includes(V.c))S.safe.push(V.c);save();go('safe')}})}
+  ${V.n?b(L('Previous','पिछला'),()=>{V.n--;hush();render()},'secondary'):''}`},
+
+ quiz(){const Q=QUIZ();
+  if(V.n>=Q.length)return `<div class="badge">${I('check')}</div><h1 class="center">${L('Quiz done','क्विज़ पूरी')}</h1><p class="center sub" style="font-size:1.3em">${L(`You got ${V.score} of ${Q.length} right`,`${Q.length} में से ${V.score} सही`)}</p>${b(I('redo')+L('Try again','फिर करें'),()=>go('quiz',{n:0,score:0}),'secondary')}${b(L('Back to Stay safe','सुरक्षा पर वापस'),()=>go('safe'))}`+nav();
+  const q=Q[V.n],a=V.a;const pick=v=>()=>{if(V.a!=null)return;V.a=v;if(v===q[1])V.score++;render()};
+  const cls=v=>a==null?'ans':v===q[1]?'ans right':v===a?'ans wrong':'ans';
+  return `<div class="ltop">${b(I('x')+L('Leave','बाहर'),()=>go('safe'),'pill')}<div class="prog"><div class="bar"><i style="width:${(V.n+1)/Q.length*100}%"></i></div>${L(`Question ${V.n+1} of ${Q.length}`,`सवाल ${V.n+1} / ${Q.length}`)}</div></div>
+  <h1 style="margin-top:22px">${L('Real or fake?','असली या नकली?')}</h1><div class="card" style="margin-top:14px"><p class="say">${q[0]}</p></div>
+  ${b('✅ '+L('Looks real','असली लगता है'),pick(1),cls(1))}${b('🚫 '+L('Looks fake','नकली लगता है'),pick(0),cls(0))}
+  ${a!=null?`<div class="note ${a===q[1]?'':'bad'}" role="status"><b>${a===q[1]?L('Correct.','सही।'):L('Not quite.','यह सही नहीं।')}</b> ${q[2]}</div>${b(L('Next','आगे'),()=>{V.n++;delete V.a;render()})}`:''}`},
+
+ settings(){return topbar(L('Settings','सेटिंग'))+`
+  <h2>${L('Language','भाषा')}</h2><div class="seg">${b('English',()=>{S.lang='en';save();render()},S.lang==='en'?'on':'')}${b('हिंदी',()=>{S.lang='hi';save();render()},S.lang==='hi'?'on':'')}</div>
+  <h2>${L('Text size','अक्षरों का आकार')}</h2><div class="seg">${b(L('Regular','सामान्य'),()=>{S.big=false;save();render()},!S.big?'on':'')}${b(L('Bigger','बड़ा'),()=>{S.big=true;save();render()},S.big?'on':'')}</div>
+  <h2>${L('Voice guide','आवाज़ में मदद')}</h2><p class="sub">${L('Reads each step out loud during practice.','अभ्यास में हर कदम बोलकर बताता है।')}</p><div class="seg">${b(L('On','चालू'),()=>{S.voice=true;save();render()},S.voice?'on':'')}${b(L('Off','बंद'),()=>{S.voice=false;save();render()},!S.voice?'on':'')}</div>
+  ${b(I('spk')+L('Test the voice','आवाज़ जाँचें'),()=>speak(L('Hello! This is how Aangan sounds.','नमस्ते! आँगन की आवाज़ ऐसी है।')),'secondary')}
+  <h2>${L('Start over','फिर से शुरू करें')}</h2><p class="sub">${L('Clears your progress on this phone.','इस फ़ोन से आपकी प्रगति हटा देता है।')}</p>
+  ${V.confirm?`<div class="note bad">${L('Clear all progress? This can’t be undone.','सारी प्रगति हटाएँ? यह वापस नहीं होगा।')}<div>${b(L('Yes, clear it','हाँ, हटाएँ'),()=>{S.done=false;S.rate='';S.safe=[];S.prog=null;save();V.confirm=false;render()},'chip')}${b(L('Cancel','रद्द करें'),()=>{V.confirm=false;render()},'chip')}</div></div>`:b(L('Clear my progress','मेरी प्रगति हटाएँ'),()=>{V.confirm=true;render()},'secondary')}`+nav()},
+
+ help(){return `<h1>${L('Help','मदद')}</h1><p class="sub">${L('Answers to common questions.','आम सवालों के जवाब।')}</p>
+  ${opt(I('set'),L('Settings','सेटिंग'),L('Language, text size and voice','भाषा, अक्षर और आवाज़'),()=>go('settings',{from:'help'}))}
+  ${[[L('Safety and privacy','सुरक्षा और निजता'),[[L('Is any real money used?','क्या असली पैसा लगता है?'),L('No. The phone, the shop and the payment are all pretend.','नहीं। फ़ोन, दुकान और भुगतान सब नकली हैं।')],[L('Do I type my real PIN?','क्या असली PIN डालना है?'),L('Never. Any 4 numbers work in practice, and nothing you type is sent anywhere.','कभी नहीं। अभ्यास में कोई भी 4 अंक चलेंगे, और आपका लिखा कहीं नहीं जाता।')],[L('Can I break something by tapping?','क्या कुछ दबाने से कुछ बिगड़ सकता है?'),L('No. If you tap the wrong place, Aangan simply points you to the glowing button.','नहीं। गलत जगह दबाने पर आँगन चमकते बटन की ओर इशारा करता है।')]]],
+   [L('Sound and microphone','आवाज़ और माइक'),[[L('I can’t hear the voice.','आवाज़ नहीं आ रही।'),L('Turn up the volume and check the voice guide is on in Settings. For Hindi, your phone needs a Hindi text-to-speech voice: open phone Settings, search “Text-to-speech”, and add Hindi.','आवाज़ बढ़ाएँ और सेटिंग में आवाज़ चालू रखें। हिंदी के लिए फ़ोन की सेटिंग में “Text-to-speech” खोजकर हिंदी जोड़ें।')],[L('Tap and speak does not work.','दबाकर बोलना काम नहीं करता।'),L('Use Google Chrome, allow the microphone when asked, and speak after the button turns red. You can always type instead.','Google Chrome इस्तेमाल करें, पूछने पर माइक की अनुमति दें, और बटन लाल होने पर बोलें। आप लिख भी सकते हैं।')]]],
+   [L('Using the lessons','पाठ इस्तेमाल करना'),[[L('I tapped the wrong thing.','गलत बटन दब गया।'),L('Nothing happens. Use “Previous step” to go back, or tap “Help” for a hint.','कुछ नहीं होता। “पिछला कदम” से वापस जाएँ या संकेत के लिए “मदद” दबाएँ।')],[L('What do I do after practising?','अभ्यास के बाद क्या करूँ?'),L('Open your real payment app and follow “Read the steps” at your own pace.','अपना असली ऐप खोलें और “कदम पढ़ें” देखकर धीरे-धीरे करें।')]]]].map(([h,qs])=>`<h2>${h}</h2>${qs.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}`).join('')}`+nav()}
+};
+
+function lessonView(demo){const s=STEPS(),i=V.i,x=s[i],a=V.a,n=s.length;
+ let h=`<div class="ltop">${b(I('x')+L('Leave','बाहर'),()=>go('lesson'),'pill')}<div class="prog"><div class="bar"><i style="width:${(i+1)/n*100}%"></i></div>${L(`Step ${i+1} of ${n}`,`कदम ${i+1} / ${n}`)}</div>${b(I('set'),()=>{V.sett=!V.sett;render()},'round','aria-label="Settings"')}</div>`;
+ if(V.sett)h+=`<div class="card" style="margin-top:10px"><div class="seg">${b('English',()=>{S.lang='en';save();V.said=null;render()},S.lang==='en'?'on':'')}${b('हिंदी',()=>{S.lang='hi';save();V.said=null;render()},S.lang==='hi'?'on':'')}</div><div class="seg">${b(I('spk')+' '+L('Voice on','आवाज़ चालू'),()=>{S.voice=true;save();render()},S.voice?'on':'')}${b(L('Voice off','आवाज़ बंद'),()=>{S.voice=false;hush();save();render()},!S.voice?'on':'')}</div></div>`;
+ h+=`<div class="device${x.safe?' safety':''}"><div class="band">${x.safe?L('SAFETY PRACTICE: a pretend call','सुरक्षा अभ्यास: नकली कॉल'):demo?L('WATCHING: not the real app','देख रहे हैं: असली ऐप नहीं'):L('PRACTICE: not the real app','अभ्यास: असली ऐप नहीं')}</div><div class="scr">${screen(x.k,demo)}</div></div>`;
+ h+=`<div class="sheet"><div class="grab"></div><p class="say" aria-live="polite">${x.t}</p>`;
+ if(x.q&&!demo){h+=x.q.map(([t,ok])=>b((a!=null?(ok?'✓ ':(a===ok?'✕ ':'')):'')+t,()=>{if(V.a==null){V.a=ok;render()}},'ans'+(a!=null?(ok?' right':a===ok?' wrong':''):''))).join('');if(a!=null)h+=`<div class="note ${a?'':'warn'}">${a?x.y:x.n}</div>`+b(L('Next','आगे'),next)}
+ else if(x.q&&demo)h+=`<div class="note">${x.y}</div>`;
+ if(V.nudge&&!demo)h+=`<div class="note warn">${L('Not that one. Tap the button with the orange glow and the hand.','वह नहीं। नारंगी चमक और हाथ वाला बटन दबाइए।')}</div>`;
+ if(V.hint)h+=`<div class="note">${L('Look for the orange glow on the pretend phone. A small hand points at it. Tap there.','नकली फ़ोन पर नारंगी चमक देखिए। एक छोटा हाथ उसकी ओर इशारा करता है। वहीं दबाइए।')}</div>`;
+ h+=`<div>${b(I('spk')+L('Listen again','फिर सुनें'),()=>speak(x.t),'chip','id="talk"')}${i?b(I('prev')+L('Previous step','पिछला कदम'),()=>{V={p:V.p,i:i-1,play:V.play};hush();render()},'chip'):''}${demo?b(V.play?I('pause')+L('Pause','रोकें'):I('play')+L('Play','चलाएँ'),()=>{V.play=!V.play;V.said=null;hush();render()},'chip')+b(I('next')+L('Next','आगे'),()=>{hush();next()},'chip'):b(I('bulb')+L('Help','मदद'),()=>{V.hint=!V.hint;render()},'chip')}</div></div>`;
+ return h}
+
+function shareLesson(){const t=L('I practised paying at a shop by QR code on Aangan. Try it, nothing real happens: ','मैंने आँगन पर QR से दुकान पर भुगतान का अभ्यास किया। आप भी आज़माइए, कुछ भी असली नहीं होता: ')+location.href.split('#')[0];const m=document.getElementById('msg');
+ if(navigator.share){navigator.share({title:'Aangan',text:t}).catch(()=>{});return}
+ try{navigator.clipboard.writeText(t).then(()=>m.textContent=L('Message copied. Paste it into WhatsApp.','संदेश कॉपी हुआ। WhatsApp में चिपकाएँ।'),()=>m.textContent=t)}catch(e){m.textContent=t}}
+
+function render(){acts=[];document.documentElement.style.setProperty('--fs',S.big?'21px':'18px');document.documentElement.lang=S.lang;
+ app.innerHTML=pages[V.p]();
+ const f=document.getElementById('sf');if(f)f.onsubmit=e=>{e.preventDefault();V.msg='';find(document.getElementById('q').value)};
+ if(V.p==='try'||V.p==='watch'){const key=V.p+V.i+S.lang;if(V.said!==key){V.said=key;V.nudge=false;V.hint=false;const x=STEPS()[V.i];if(S.voice)speak(x.t);clearTimeout(timer);if(V.p==='watch'&&V.play)timer=setTimeout(()=>{if(V.p==='watch')next()},Math.max(5500,x.t.replace(/<[^>]+>/g,'').length*80))}}
+}
+try{speechSynthesis.onvoiceschanged=()=>{}}catch(e){}
+V=S.onb?{p:'home'}:{p:'onboard'};render();
+</script>
+</body>
+</html>
