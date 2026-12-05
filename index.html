@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aangan phone practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17183b;--blue:#2733a6;--sun:#ffb21c;--leaf:#0d7a55;--red:#b3261e;--paper:#eef0fb;--card:#fff;color-scheme:light;--fs:18px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:400 var(--fs)/1.5 Mukta,system-ui,sans-serif;padding-bottom:96px}
+h1,h2,h3{font-family:'Baloo 2',Mukta,sans-serif;line-height:1.2}
+h1{font-size:1.9em;font-weight:800}h2{font-size:1.35em;margin:26px 0 10px}h3{font-size:1.1em}
+#app{max-width:520px;margin:auto}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;text-align:left}
+:focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+.pad{padding:18px}
+.sign{background:var(--blue);color:#fff;padding:26px 20px 34px;border-radius:0 0 50% 50%/0 0 26px 26px;border-bottom:8px solid var(--sun)}
+.sign p{opacity:.92;margin-top:6px}
+.btn{display:block;width:100%;text-align:center;background:var(--blue);color:#fff;font-weight:700;padding:14px;border-radius:14px;margin-top:12px;box-shadow:0 4px 0 var(--ink)}
+.btn.alt{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.row{display:flex;gap:14px;align-items:center;width:100%;background:var(--card);padding:14px;border-radius:16px;margin-top:10px;border:2px solid transparent}
+.row.on{border-color:var(--blue);background:#e0e4ff}
+.row small{display:block;opacity:.75;line-height:1.35}
+.ico{font-size:1.7em;width:52px;height:52px;flex:none;display:grid;place-items:center;background:var(--sun);border-radius:50% 50% 12px 12px}
+.pill{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--card);font-weight:600;border:2px solid var(--ink);margin:4px 4px 0 0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:var(--ink);padding:8px}
+nav button{color:#fff;flex:1;max-width:170px;text-align:center;padding:8px;border-radius:12px;font-weight:600}
+nav button.on{background:var(--sun);color:var(--ink)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px}
+.beads{display:flex;gap:4px;flex:1}.beads i{flex:1;height:8px;border-radius:9px;background:#c9cdea}.beads i.d{background:var(--sun)}
+.phone{margin:0 14px;background:#fff;border:9px solid var(--ink);border-radius:34px;overflow:hidden;position:relative}
+.flag{background:var(--sun);text-align:center;font-weight:700;padding:5px}
+.scr{min-height:370px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.scr:after{content:"PRACTICE";position:absolute;top:46%;left:50%;transform:translate(-50%,-50%) rotate(-22deg);font:800 3em 'Baloo 2';color:rgba(179,38,30,.09);pointer-events:none}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.grid button{text-align:center;padding:10px 4px;border-radius:14px;background:#f1f2f8;font-weight:600;line-height:1.2}
+.grid button span{display:block;font-size:1.6em}
+.hot{outline:4px solid #f2600c;outline-offset:2px;animation:p 1.1s infinite alternate}
+.hot:before{content:"👆 "}
+@keyframes p{to{outline-offset:7px}}
+.mid{text-align:center}.big{font:800 2.6em 'Baloo 2'}
+.qr{margin:auto;width:190px;padding:14px;border:3px dashed var(--ink);border-radius:14px;text-align:center;background:#fff}
+.qr svg{width:130px;height:130px}
+.say{margin:14px;background:var(--card);border-radius:18px;padding:16px;border-left:8px solid var(--sun)}
+.good{background:#dcf3e8;border-color:var(--leaf)}.bad{background:#fde5e3;border-color:var(--red)}
+.note{padding:12px 14px;border-radius:12px;margin-top:10px;background:#dcf3e8}
+ol.steps{padding-left:0;list-style:none;counter-reset:s}ol.steps li{counter-increment:s;background:var(--card);border-radius:14px;padding:12px 14px;margin-top:10px}ol.steps li:before{content:counter(s) ". ";font-weight:700;color:var(--blue)}
+details{background:var(--card);border-radius:14px;padding:12px 14px;margin-top:8px}summary{font-weight:700;cursor:pointer}
+input{width:100%;padding:13px;border-radius:14px;border:2px solid var(--ink);background:#fff;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+let S={lang:'en',big:false,voice:true,onb:false,done:false,rate:'',safe:[]};
+try{Object.assign(S,JSON.parse(localStorage.aangan||'{}'))}catch(e){}
+const save=()=>{try{localStorage.aangan=JSON.stringify(S)}catch(e){}};
+const L=(e,h)=>S.lang==='hi'?h:e;
+let V={p:'home'},timer;
+const app=document.getElementById('app');
+function hush(){clearTimeout(timer);try{speechSynthesis.cancel()}catch(e){}}
+function speak(t,end){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=S.lang==='hi'?'hi-IN':'en-IN';u.rate=.85;if(end)u.onend=end;speechSynthesis.speak(u)}catch(e){}}
+let acts=[];
+const b=(label,fn,cls='btn',extra='')=>`<button class="${cls}" ${extra} data-a="${acts.push(fn)-1}">${label}</button>`;
+app.onclick=e=>{const t=e.target.closest('[data-a]');if(t)acts[t.dataset.a]()};
+const go=(p,o={})=>{hush();V={p,...o};render();scrollTo(0,0)};
+const row=(i,t,s,fn,on)=>b(`<span class="ico">${i}</span><span><b>${t}</b><small>${s}</small></span>`,fn,'row'+(on?' on':''));
+
+/* ---------- lesson content ---------- */
+const STEPS=()=>[
+ {k:'apps',t:L("Find the TryPay app. It has a yellow rupee sign. Tap it.","TryPay ऐप ढूँढिए। उस पर पीला रुपये का निशान है। उसे दबाइए।")},
+ {k:'pay',t:L("To pay at a shop, tap 'Scan QR'.","दुकान पर पैसे देने के लिए 'QR स्कैन' दबाइए।")},
+ {k:'scan',t:L("On a real phone, hold it still and it scans by itself. Here, tap the QR code.","असली फ़ोन में बस फ़ोन स्थिर रखिए, वह खुद स्कैन करता है। यहाँ QR कोड दबाइए।")},
+ {k:'name',t:L("Stop and look. The shop board says Lakshmi General Store. Does the name on the screen match?","रुकिए और देखिए। दुकान के बोर्ड पर लक्ष्मी जनरल स्टोर लिखा है। क्या स्क्रीन पर वही नाम है?"),q:[[L("I checked. It matches.","मैंने देखा। नाम वही है।"),1],[L("No need to check","देखने की ज़रूरत नहीं"),0]],y:L("Good. Checking the name protects your money.","शाबाश। नाम देखने से आपका पैसा सुरक्षित रहता है।"),n:L("Always check. A wrong QR sends money to a stranger.","हमेशा देखिए। गलत QR से पैसा अनजान को जाता है।")},
+ {k:'amt',t:L("The shopkeeper asked for 50 rupees. Press 5, then 0.","दुकानदार ने 50 रुपये माँगे। पहले 5, फिर 0 दबाइए।")},
+ {k:'next',t:L("50 rupees is entered. Tap the arrow button.","50 रुपये लिख गए। तीर वाला बटन दबाइए।")},
+ {k:'bank',t:L("Check the bank account, then tap 'Pay ₹50'.","बैंक खाता देखिए, फिर '₹50 दें' दबाइए।")},
+ {k:'pin',t:L("Type any 4 numbers. This is practice. Never type your real PIN here.","कोई भी 4 अंक दबाइए। यह अभ्यास है। यहाँ अपना असली PIN कभी न डालें।")},
+ {k:'ok',t:L("Tap the tick to confirm.","पक्का करने के लिए ✓ दबाइए।")},
+ {k:'paid',t:L("Paid. Show this screen to the shopkeeper, then tap 'Done'.","पैसे चले गए। यह स्क्रीन दुकानदार को दिखाइए, फिर 'हो गया' दबाइए।")},
+ {k:'req',safe:1,t:L("A pretend caller says: I am sending you 5,000 rupees, just enter your PIN. Should you?","एक नकली फ़ोन करने वाला कहता है: मैं 5,000 रुपये भेज रहा हूँ, बस PIN डालिए। क्या डालेंगे?"),q:[[L("Yes, to get the money","हाँ, पैसे पाने के लिए"),0],[L("No. Receiving needs no PIN.","नहीं। पैसे पाने में PIN नहीं लगता।"),1]],y:L("Right. A PIN only sends money out.","सही। PIN डालने से पैसा सिर्फ़ जाता है।"),n:L("That would take 5,000 rupees from you. Receiving never needs a PIN.","इससे आपके 5,000 रुपये चले जाते। पैसे पाने में PIN कभी नहीं लगता।")},
+ {k:'dec',safe:1,t:L("Now refuse the request. Tap 'Decline'.","अब इस माँग को मना कीजिए। 'मना करें' दबाइए।")}
+];
+const qr=()=>{let r='';for(let y=0;y<13;y++)for(let x=0;x<13;x++){const c=(x<4&&y<4)||(x>8&&y<4)||(x<4&&y>8);if(c?!((x%9===1||x%9===2)&&(y%9===1||y%9===2)):(x*7+y*11+x*y)%3===0)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return `<svg viewBox="0 0 13 13" aria-hidden="true">${r}</svg>`};
+function screen(k,act,demo){
+ const h=(label,fn,hot,cls='btn')=>demo?`<div class="${cls} ${hot?'hot':''}">${label}</div>`:b(label,hot?fn:()=>{},cls+(hot?' hot':''));
+ const shop=`<div class="mid"><h3>${L('Paying','भुगतान')}: LAKSHMI GENERAL STORE</h3><small>${L('Bank name matches','बैंक में दर्ज नाम')}: LAKSHMI GENERAL STORE</small></div>`;
+ const grid=(items)=>`<div class="grid">${items.map(([i,n,hot])=>h(`<span>${i}</span>${n}`,act,hot,'cell')).join('')}</div>`;
+ const pad=(fn,hot,tick)=>`<div class="grid">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✓'].map(n=>h(n,()=>fn(n),hot(n),'cell')).join('')}</div>`;
+ const n=V.typed||'';
+ switch(k){
+ case'apps':return `<h2 class="mid">10:30</h2>`+grid([['🖼️',L('Photos','फ़ोटो')],['📷',L('Camera','कैमरा')],['⚙️',L('Settings','सेटिंग')],['🗺️',L('Maps','नक्शा')],['🪙','TryPay',1],['💬',L('Chat','चैट')]]);
+ case'pay':return `<h3>TryPay</h3>`+grid([['🔳',L('Scan QR','QR स्कैन'),1],['👤',L('Pay person','व्यक्ति को')],['🏦',L('Bank','बैंक')],['📱',L('Recharge','रिचार्ज')],['💡',L('Bills','बिल')],['🧾',L('History','इतिहास')]]);
+ case'scan':return `<p class="mid">${L('Camera is open','कैमरा खुला है')}</p>`+h(`${qr()}<br><b>LAKSHMI GENERAL STORE</b>`,act,1,'qr');
+ case'name':return `<div class="note">🏪 ${L('Shop board','दुकान का बोर्ड')}: <b>Lakshmi General Store</b></div>${shop}<div class="mid big">₹0</div>`;
+ case'amt':return shop+`<div class="mid big">₹${n||0}</div>`+pad(d=>{const want='50'[n.length];if(String(d)===want){V.typed=n+d;if(V.typed==='50')act();else render()}},d=>String(d)==='50'[n.length]);
+ case'next':return shop+`<div class="mid big">₹50</div>`+h('➜',act,1);
+ case'bank':return shop+`<div class="mid big">₹50</div><div class="note">🏦 Practice Bank ••••0000</div>`+h(L('Pay ₹50','₹50 दें'),act,1);
+ case'pin':case'ok':{const full=k==='ok';return `<p class="mid">${L('Practice PIN: any 4 numbers','अभ्यास PIN: कोई भी 4 अंक')}</p><div class="mid big">${[0,1,2,3].map(i=>full||i<n.length?'●':'○').join(' ')}</div>`+pad(d=>{if(full){if(d==='✓')act()}else if(typeof d==='number'){V.typed=n+'•';if(V.typed.length===4)act();else render()}},d=>full?d==='✓':typeof d==='number')}
+ case'paid':return `<div class="mid"><div class="big">✅</div><div class="big">₹50</div>${L('Paid to','प्राप्तकर्ता')}<br><b>LAKSHMI GENERAL STORE</b></div>`+h(L('Done','हो गया'),act,1);
+ default:return `<h3>${L('Payment request','पैसे की माँग')}</h3><p><b>UNKNOWN CALLER</b><br>${L('Not in your contacts','आपके संपर्क में नहीं')}</p><div class="big">₹5,000</div><div class="note bad">"${L('Prize! Enter PIN to receive','इनाम! पाने के लिए PIN डालें')}"</div>${h(L('Decline','मना करें'),act,k==='dec','btn alt')}<div class="btn alt">${L('Pay','दें')}</div>`;
+ }
+}
+const bar=(i,n)=>`<div class="top">${b('✕ '+L('Leave','बाहर'),()=>go('lesson'),'pill')}<div class="beads" aria-label="${i+1} / ${n}">${Array.from({length:n},(_,j)=>`<i class="${j<=i?'d':''}"></i>`).join('')}</div><b>${i+1}/${n}</b></div>`;
+const next=()=>{const i=V.i+1;if(i>=STEPS().length){if(V.p==='try'){S.done=true;save();go('finish')}else go('lesson')}else{V={p:V.p,i,play:V.play};render()}};
+
+/* ---------- safety content ---------- */
+const COURSES=()=>[
+ [L('"Digital arrest" calls','"डिजिटल अरेस्ट" कॉल'),L('A caller claims to be police and says you are under arrest on video.','फ़ोन करने वाला खुद को पुलिस बताकर वीडियो पर गिरफ़्तारी की बात करता है।'),L('They create fear, demand secrecy and ask you to move money.','वे डराते हैं, किसी को न बताने और पैसे भेजने को कहते हैं।'),L('Hang up. Police never arrest by video call. Tell family and call 1930.','फ़ोन काटिए। पुलिस वीडियो कॉल पर गिरफ़्तार नहीं करती। परिवार को बताइए, 1930 पर कॉल करें।')],
+ [L('"Your account is blocked"','"आपका खाता बंद है"'),L('A message says your bank account closes today unless you tap a link.','संदेश कहता है कि लिंक न दबाने पर खाता आज बंद होगा।'),L('The link copies your bank page and collects your password or OTP.','लिंक नकली बैंक पेज खोलकर पासवर्ड या OTP ले लेता है।'),L('Do not tap. Call the number printed on your bank card.','लिंक न दबाएँ। बैंक कार्ड पर छपे नंबर पर कॉल करें।')],
+ [L('Fake investment groups','नकली निवेश ग्रुप'),L('A chat group shows people earning huge profits every day.','चैट ग्रुप में लोग रोज़ बड़ा मुनाफ़ा दिखाते हैं।'),L('The profits are invented. Withdrawals ask for more and more fees.','मुनाफ़ा झूठा होता है। पैसे निकालने पर और फ़ीस माँगी जाती है।'),L('Leave the group. No honest investment guarantees quick money.','ग्रुप छोड़िए। कोई सच्चा निवेश जल्दी पैसे की गारंटी नहीं देता।')]
+];
+const QUIZ=()=>[
+ [L('"Share the OTP so we can cancel a wrong order."','"गलत ऑर्डर रद्द करने के लिए OTP बताइए।"'),0,L('Never share an OTP.','OTP किसी को न बताएँ।')],
+ [L('Your bank texts: "₹500 debited. Not you? Call the number on your card."','बैंक का SMS: "₹500 कटे। आपने नहीं किया? कार्ड पर छपे नंबर पर कॉल करें।"'),1,L('It asks for no secret and sends you to a number you already have.','यह कोई गुप्त जानकारी नहीं माँगता।')],
+ [L('"Electricity will be cut tonight. Pay on this link now."','"आज रात बिजली कटेगी। इस लिंक पर तुरंत भुगतान करें।"'),0,L('Hurry plus a link is a warning sign.','जल्दबाज़ी और लिंक खतरे का निशान है।')],
+ [L('"You won a lottery. Enter your PIN to receive it."','"आपकी लॉटरी लगी। पाने के लिए PIN डालें।"'),0,L('Receiving money never needs a PIN.','पैसे पाने में PIN नहीं लगता।')],
+ [L('A map app asks to use your location while you search for directions.','रास्ता खोजते समय नक्शा ऐप आपकी लोकेशन माँगता है।'),1,L('A map needs it for directions. Choose "only while using".','रास्ते के लिए ज़रूरी है। "सिर्फ़ उपयोग के समय" चुनें।')],
+ [L('An advert says "Your phone has 5 viruses! Clean now."','विज्ञापन: "आपके फ़ोन में 5 वायरस! अभी साफ़ करें।"'),0,L('Close it. Do not install anything from it.','उसे बंद करें। कुछ इंस्टॉल न करें।')]
+];
+
+/* ---------- pages ---------- */
+const sign=(t,s)=>`<header class="sign"><h1>${t}</h1><p>${s}</p></header>`;
+const pages={
+ onboard(){const s=V.s||0;return sign('Aangan',L('Practise phone tasks safely, at your own pace.','फ़ोन के काम बिना डर के, अपनी रफ़्तार से सीखिए।'))+`<div class="pad">`+(s===0?`<h2>Choose language · भाषा चुनें</h2>`+row('A','English','',()=>{S.lang='en';render()},S.lang==='en')+row('अ','हिंदी','Hindi',()=>{S.lang='hi';render()},S.lang==='hi'):`<h2>${L('What is comfortable to read?','पढ़ने में क्या आरामदेह है?')}</h2>`+row('Aa',L('Regular text','सामान्य अक्षर'),'',()=>{S.big=false;render()},!S.big)+row('AA',L('Bigger text','बड़े अक्षर'),'',()=>{S.big=true;render()},S.big))+b(L('Next','आगे'),()=>{if(s===0){V.s=1;render()}else{S.onb=true;save();go(V.then||'home')}})+`</div>`},
+ home(){return sign(L('Namaste','नमस्ते'),L('What would you like to learn today?','आज आप क्या सीखना चाहेंगे?'))+`<div class="pad"><input id="q" placeholder="${L('Search a task, like “pay a shop”','काम खोजें, जैसे “दुकान”')}" aria-label="Search"><div id="list">`+row('🔳',L('Pay at a shop by QR code','दुकान पर QR से पैसे दें'),S.done?L('✓ Done. Practise again any time.','✓ पूरा। कभी भी दोहराएँ।'):L('3 minutes, no real money','3 मिनट, असली पैसा नहीं'),()=>go('lesson'))+row('🛡️',L('Spot scam calls and messages','धोखे वाले कॉल और संदेश पहचानें'),L('Short courses and a quiz','छोटे पाठ और क्विज़'),()=>go('safe'))+`</div>${S.rate==='hard'&&S.done?`<div class="note">${L('The QR lesson felt hard. Try it once more.','QR पाठ कठिन लगा था। एक बार फिर करें।')}</div>`:''}<h2>${L('Coming later','आगे आएँगे')}</h2><p>${L('Video calls, booking a ride, checking a bank balance.','वीडियो कॉल, गाड़ी बुक करना, बैंक बैलेंस देखना।')}</p></div>`},
+ lesson(){return sign(L('Pay at a shop by QR code','दुकान पर QR से पैसे दें'),L('You are at a shop and need to pay ₹50. Nothing here is real.','आप दुकान पर हैं और ₹50 देने हैं। यहाँ कुछ भी असली नहीं है।'))+`<div class="pad"><h2>${L('How do you want to learn?','आप कैसे सीखना चाहेंगे?')}</h2>`+row('✋',L('Try it myself','खुद करके देखें'),L('On a pretend phone','नकली फ़ोन पर'),()=>go('try',{i:0}))+row('▶️',L('Watch first','पहले देखें'),L('See it done, with a voice','आवाज़ के साथ'),()=>go('watch',{i:0,play:true}))+row('📄',L('Read the steps','कदम पढ़ें'),L('At your own speed','अपनी रफ़्तार से'),()=>go('read'))+b(L('Copy a message to share this lesson','पाठ साझा करने का संदेश कॉपी करें'),()=>copy(L('Try the "Pay by QR" practice lesson in Aangan with me.','आँगन में "QR से भुगतान" का अभ्यास कीजिए।')),'btn alt')+`<p id="msg" role="status"></p></div>`},
+ try(){return lessonView(false)},
+ watch(){return lessonView(true)},
+ read(){const s=STEPS();return `<div class="pad">${b('← '+L('Back','वापस'),()=>go('lesson'),'pill')}<h2>${L('Steps','कदम')}</h2><div class="note">${L('On your real phone, button names may differ. Use your own details and keep your PIN secret.','असली ऐप में बटन के नाम अलग हो सकते हैं। अपना PIN गुप्त रखें।')}</div><ol class="steps">${s.filter(x=>!x.safe).map(x=>`<li>${x.k==='pin'?L('Type your own UPI PIN. Cover the screen and tell no one.','अपना UPI PIN डालें। स्क्रीन ढकें, किसी को न बताएँ।'):x.k==='amt'?L('Type the amount you want to pay.','जितने पैसे देने हैं, वह लिखें।'):x.k==='scan'?L("Hold the phone over the shop's QR code.","फ़ोन को दुकान के QR कोड पर रखें।"):x.k==='name'?L("Check that the name matches the shop. If not, do not pay.","नाम दुकान से मिलाएँ। न मिले तो पैसे न दें।"):x.k==='apps'?L('Open your payment app.','अपना भुगतान ऐप खोलें।'):x.t}</li>`).join('')}</ol>${b('🔊 '+L('Read aloud','ज़ोर से पढ़ें'),()=>speak([...document.querySelectorAll('.steps li')].map(l=>l.textContent).join(' ')))}</div>`},
+ finish(){return sign(L('Well done!','शाबाश!'),L('You did this lesson yourself.','आपने यह पाठ खुद पूरा किया।'))+`<div class="pad"><h2>${L('Remember','याद रखें')}</h2><ol class="steps"><li>${L("Tap 'Scan QR' first.","पहले 'QR स्कैन' दबाएँ।")}</li><li>${L("Check the shop's name.","दुकान का नाम जाँचें।")}</li><li>${L('Never enter a PIN to receive money.','पैसे पाने के लिए PIN कभी न डालें।')}</li></ol><h2>${L('How was it?','कैसा लगा?')}</h2>${[['easy','😊',L('Easy','आसान')],['ok','😐',L('Okay','ठीक')],['hard','😟',L('Hard','कठिन')]].map(([k,i,t])=>b(i+' '+t,()=>{S.rate=k;save();render()},'pill',`aria-pressed="${S.rate===k}" ${S.rate===k?'style="background:var(--sun)"':''}`)).join('')}${b(L('Practise again','फिर अभ्यास करें'),()=>go('try',{i:0}))}${b(L('Go home','होम पर जाएँ'),()=>go('home'),'btn alt')}</div>`},
+ safe(){return sign(L('Stay safe','सुरक्षित रहें'),L(`${S.safe.length} of 3 courses done`,`3 में से ${S.safe.length} पाठ पूरे`))+`<div class="pad">`+COURSES().map((c,i)=>row(S.safe.includes(i)?'✓':'📞',c[0],L('3 pages','3 पन्ने'),()=>go('course',{c:i,n:1}))).join('')+row('❓',L('Real or fake?','असली या नकली?'),L('6 questions','6 सवाल'),()=>go('quiz',{n:0,score:0}))+`<h2>${L('Lost money to a scam?','धोखे में पैसे गए?')}</h2><div class="note bad"><b>${L('Call 1930 now (India cyber crime helpline).','तुरंत 1930 पर कॉल करें (साइबर अपराध हेल्पलाइन)।')}</b></div><ol class="steps">${[L('Call 1930.','1930 पर कॉल करें।'),L('Call your bank and block the account or card.','बैंक को कॉल करके खाता या कार्ड रोकें।'),L('Report at cybercrime.gov.in.','cybercrime.gov.in पर शिकायत करें।'),L('Keep screenshots and transaction numbers.','स्क्रीनशॉट और लेन-देन नंबर रखें।'),L('Change your PIN and passwords.','PIN और पासवर्ड बदलें।'),L('Tell someone you trust.','किसी भरोसेमंद को बताएँ।')].map(x=>`<li>${x}</li>`).join('')}</ol></div>`},
+ course(){const c=COURSES()[V.c],h=['',L('Spot it','पहचानें'),L('How they do it','वे कैसे करते हैं'),L('What to do','क्या करें')];return sign(c[0],`${V.n} / 3`)+`<div class="pad"><h2>${h[V.n]}</h2><div class="say">${c[V.n]}</div>${b('🔊 '+L('Listen','सुनें'),()=>speak(c[V.n]),'btn alt')}${b(V.n<3?L('Next','आगे'):L('Finish course','पाठ पूरा करें'),()=>{if(V.n<3){V.n++;hush();render()}else{if(!S.safe.includes(V.c))S.safe.push(V.c);save();go('safe')}})}</div>`},
+ quiz(){const Q=QUIZ();if(V.n>=Q.length)return sign(L('Quiz done','क्विज़ पूरी'),`${V.score} / ${Q.length}`)+`<div class="pad">${b(L('Try again','फिर करें'),()=>go('quiz',{n:0,score:0}))}${b(L('Back','वापस'),()=>go('safe'),'btn alt')}</div>`;const q=Q[V.n],a=V.a;const pick=v=>()=>{if(V.a!=null)return;V.a=v;if(v===q[1])V.score++;render()};return sign(L('Real or fake?','असली या नकली?'),`${V.n+1} / ${Q.length}`)+`<div class="pad"><div class="say">${q[0]}</div>${b('✅ '+L('Looks genuine','सही लगता है'),pick(1),'btn alt')}${b('🚫 '+L('Looks fake','नकली लगता है'),pick(0),'btn alt')}${a!=null?`<div class="say ${a===q[1]?'good':'bad'}" role="status"><b>${a===q[1]?L('Correct.','सही।'):L('Not quite.','यह सही नहीं।')}</b> ${q[2]}</div>${b(L('Next','आगे'),()=>{V.n++;delete V.a;render()})}`:''}</div>`},
+ help(){return sign(L('Help','मदद'),L('Settings and common questions','सेटिंग और आम सवाल'))+`<div class="pad"><h2>${L('Settings','सेटिंग')}</h2>`+row('🌐',L('Language: English','भाषा: हिंदी'),L('Tap to switch','बदलने के लिए दबाएँ'),()=>{S.lang=S.lang==='en'?'hi':'en';save();render()})+row('🔠',L('Bigger text','बड़े अक्षर'),S.big?L('On','चालू'):L('Off','बंद'),()=>{S.big=!S.big;save();render()})+row('🔊',L('Voice guide','आवाज़ में मदद'),S.voice?L('On','चालू'):L('Off','बंद'),()=>{S.voice=!S.voice;save();render()})+`<h2>${L('Questions','सवाल')}</h2>${[[L('Is any real money used?','क्या असली पैसा लगता है?'),L('No. The phone and the payment are pretend.','नहीं। फ़ोन और भुगतान दोनों नकली हैं।')],[L('Do I type my real PIN?','क्या असली PIN डालना है?'),L('Never. Any 4 numbers work, and they are not saved.','कभी नहीं। कोई भी 4 अंक चलेंगे, वे सहेजे नहीं जाते।')],[L('I tapped the wrong thing.','गलत बटन दब गया।'),L('Nothing breaks. Follow the glowing button.','कुछ नहीं बिगड़ता। चमकते बटन को दबाएँ।')],[L('I hear no voice.','आवाज़ नहीं आ रही।'),L('Turn up the volume. Hindi needs a Hindi voice installed on your device.','आवाज़ बढ़ाएँ। हिंदी के लिए फ़ोन में हिंदी वॉइस चाहिए।')]].map(([q,a])=>`<details><summary>${q}</summary>${a}</details>`).join('')}</div>`}
+};
+function lessonView(demo){const s=STEPS(),i=V.i,x=s[i],a=V.a;
+ let h=bar(i,s.length)+`<div class="phone"><div class="flag">${x.safe?L('Safety practice: pretend call','सुरक्षा अभ्यास: नकली कॉल'):L('Practice, not a real app','अभ्यास, असली ऐप नहीं')}</div><div class="scr">${screen(x.k,next,demo)}</div></div><div class="say" aria-live="polite">${x.t}`;
+ if(x.q&&!demo){h+=x.q.map(([t,ok])=>b(t,()=>{V.a=ok;render()},'btn alt')).join('');if(a!=null)h+=`<div class="note ${a?'':'bad'}">${a?x.y:x.n}</div>`+(a?b(L('Next','आगे'),next):'')}
+ else if(x.q&&demo)h+=`<div class="note">${x.y}</div>`;
+ h+=`<div>${b('🔊 '+L('Listen','सुनें'),()=>speak(x.t),'pill')}${i?b('⏮ '+L('Previous','पिछला'),()=>{V={p:V.p,i:i-1,play:V.play};hush();render()},'pill'):''}${demo?b(V.play?'⏸ '+L('Pause','रोकें'):'▶ '+L('Play','चलाएँ'),()=>{V.play=!V.play;V.said=null;hush();render()},'pill')+b(L('Next ⏭','आगे ⏭'),()=>{hush();next()},'pill'):''}</div></div>`;
+ return h}
+function copy(t){const m=document.getElementById('msg');const fail=()=>m.textContent=t;try{navigator.clipboard.writeText(t).then(()=>m.textContent=L('Copied.','कॉपी हो गया।'),fail)}catch(e){fail()}}
+function render(){acts=[];document.documentElement.style.setProperty('--fs',S.big?'21px':'18px');document.documentElement.lang=S.lang;
+ const inL=V.p==='try'||V.p==='watch';
+ app.innerHTML=pages[V.p]()+(inL||V.p==='onboard'?'':`<nav>${[['home','🏠',L('Learn','सीखें')],['safe','🛡️',L('Stay safe','सुरक्षा')],['help','❔',L('Help','मदद')]].map(([p,i,t])=>b(i+' '+t,()=>go(p),V.p===p?'on':'')).join('')}</nav>`);
+ const q=document.getElementById('q');if(q)q.oninput=()=>document.querySelectorAll('#list .row').forEach(r=>r.style.display=r.textContent.toLowerCase().includes(q.value.toLowerCase())?'':'none');
+ if(inL){const key=V.p+V.i+S.lang;if(V.said!==key){V.said=key;const x=STEPS()[V.i];if(S.voice)speak(x.t);clearTimeout(timer);if(V.p==='watch'&&V.play)timer=setTimeout(next,Math.max(5000,x.t.length*95))}}
+}
+if(S.onb)render();else{V={p:'onboard'};render()}
+</script>
+</body>
+</html>
